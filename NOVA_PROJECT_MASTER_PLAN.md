@@ -730,3 +730,184 @@ It is **not yet** a finished multi-persona studio, a complete voice studio, a pr
 The most important immediate technical work is the Persona/Voice gap: fix the voice routing mismatch, connect or honestly limit the DSP settings, create actual persona objects and user-facing studios, and verify real speech on Windows. After that, preserve the source baseline and proceed module by module.
 
 **This document is a living record. Update its status labels only when code, tests or real environment evidence justify the change.**
+
+
+## 15. Historical implementation record from the source CHANGELOG
+
+This section preserves the main delivery history recorded in the audited archive. These are historical project-log statements, not fresh Windows verification.
+
+### Phase 4.5 / 4.5.1 — execution safety and reliability foundation
+
+The archived changelog records the following work:
+
+- Whole-plan preflight before execution, so a multi-step command is not partly executed before a later step is rejected.
+- Confirmation checks moved ahead of plan execution.
+- Settings parsing hardened against invalid boolean and numeric values.
+- Corrupt settings files receive backup handling; settings writes became atomic.
+- Secret redaction expanded to traceback formatting.
+- File-path normalization and protected-folder checks hardened against traversal and incorrect prefix matching.
+- Terminal typing/Enter paths received additional shell-like command protections and confirmations.
+- Plan context is updated while building a multi-step plan, improving pronoun handling within a request.
+- A microphone-active guard was added to reduce duplicate microphone workers after cancellation.
+- Game Assistant process-inspection failures were changed to fail closed; anti-cheat detection is described as approximate.
+- STOP handling was expanded: Escape watcher, chunked typing, cancellation of queued work, confirmation-dialog closure, process termination for cancellable commands, and more truthful stop reporting.
+- Saved window position handling was improved for disconnected/moved monitors.
+- Tool registry metadata includes validation, natural-language callability, interruptibility and optional dependency requirements.
+- The AI planner is not given the general-purpose `run_command` tool; dangerous command paths remain restricted to guarded programmatic use.
+- Logging defaults were tightened to avoid recording search text, links, paths and typed content.
+- Environment-file parsing supports comments, BOM, quoted values and placeholder rejection.
+- Screen Awareness gained a visible enabled indicator and capture notification; OCR has its own opt-in setting.
+- Settings schema versioning and migrations were added without enabling permissions automatically.
+- Startup recovery, single-instance behavior, fallback data paths and Windows script/package checks were improved.
+- A green completion check was added to the companion after successful execution.
+- Test mode was added so unit tests cannot perform real system operations.
+
+### v5.0.0 — companion lifecycle, memory and packaging foundation
+
+The changelog records:
+
+- A companion lifecycle with visible, successful-completion, portal-entry, hidden and re-emergence states.
+- Portal activation only after a successful completed execution outcome; failure, cancellation, conversation-only replies and unclear requests should not trigger the portal.
+- A code-rendered purple bear/portal visual identity.
+- Optional persistent local memory, disabled by default, with remember/list/forget operations and sensitive-pattern rejection.
+- Optional Windows startup integration through the current-user Run registry key.
+- Packaged/portable path handling and separated user-data locations.
+- PyInstaller and Inno Setup configuration, portable ZIP creation, SHA-256 and release verification tools.
+- Version/self-test command-line support.
+- The release log explicitly said that no final EXE, installer or real portable release had been built in that development environment.
+
+### v5.0.1 — first Windows feedback fixes
+
+The changelog records fixes prompted by a real Windows run:
+
+- Package test logic stopped mistaking build virtual-environment files for bundled model files.
+- A ZIP-path test was adjusted for Windows path normalization behavior.
+- A process timeout comparison was fixed for Windows timer resolution.
+- Icon tests were changed to compare decoded pixels rather than compressed PNG bytes across Python/zlib implementations.
+- Icon generation now avoids unnecessary regeneration.
+- PySide6-Essentials was used instead of the full PySide6 package to reduce packaged size.
+- The log reports successful dependency installation on Python 3.12 and unit-test coverage on Python 3.14 for that historical point, while noting platform-specific limitations.
+
+### v5.1.0 — procedural 3D-style bear and Egyptian Arabic commands
+
+The changelog records:
+
+- A code-drawn articulated bear with body joints, perspective, depth ordering and lighting.
+- State-specific motion for listening, thinking, executing, speaking, error, sleeping, completion and dragging.
+- A smaller default companion size and adjusted minimum size.
+- Egyptian Arabic command synonyms and colloquial prefixes.
+- A fallback to the older renderer if the new renderer fails.
+- Windows visual appearance and motion smoothness remained unverified in the corresponding Linux development environment.
+
+### v5.2.0 — multi-command execution and installed-app/game discovery
+
+The changelog records:
+
+- Splitting multi-command requests only at known command verbs, to avoid incorrectly splitting search phrases.
+- Installed-app discovery through Start Menu/Desktop shortcuts and Steam/Epic library metadata.
+- Arabic phonetic matching for some game/app names.
+- Confirmation prompts for selected permissions that are off by default.
+- Whole-plan rejection when a required permission is unavailable and not approved.
+- The log notes that actual Start Menu paths and Steam/Epic launch behavior still required Windows verification.
+
+### v5.3.0 — bear redesign based on the requested visual identity
+
+The changelog records:
+
+- A white chibi-style bear with large purple eyes, pink cheeks, purple glowing headphones, dark NOVA hoodie, purple paw pads and floating shadow.
+- Distinct state poses/expressions in the procedural renderer.
+- Optional transparent sprite images for users who want image-based character assets.
+- Preservation of assistant command parsing, permissions, settings and search behavior.
+- Visual appearance inside the real Windows transparent window remained unverified at that point.
+
+### v5.4.0 — pre-rendered animated sprite sequences
+
+The changelog records:
+
+- Pre-rendered transparent sprite sequences for idle, listening, thinking, executing, speaking, error, sleeping, celebration and walking.
+- Smooth frame blending and looping behavior.
+- A fallback to the procedural bear if sprite assets are missing or invalid.
+- Manifest size/path/frame limits for sprite loading.
+- Timer suspension while the companion is hidden.
+- A window minimum-size regression fix.
+- The project log explicitly distinguishes pre-rendered animation from a live 3D model.
+- Real Windows rendering and visual integration tests were still pending.
+
+### v5.5.0 — reference-image bear mode
+
+The changelog records:
+
+- A transparent PNG cutout of the requested reference bear as the default visual mode.
+- Motion transforms applied to the still image, with state icons and portal behavior.
+- The reference image does not itself change facial expression; face details remain fixed while movement/icons communicate state.
+- Three selectable visual modes: reference image, pre-rendered 3D-style sprites and procedural code-drawn bear.
+- A sprite import tool for user-provided character images.
+- Windows visual quality, transparency edges and animation smoothness remained to be checked.
+
+### v6.0.0 — stability, identity and low-performance mode
+
+The changelog records:
+
+- Version metadata alignment to 6.0.0.
+- A low-performance mode intended to reduce bear/portal update cadence from roughly 60 to roughly 30 FPS.
+- Preservation of the bear and portal while reducing animation work.
+- Safe migration of older settings without automatically changing permissions, memory or audio.
+- Windows packaging and actual UI/audio validation remained pending.
+
+### v6.0.1 — hardening
+
+The changelog records:
+
+- Windows application launching changed away from `shell=True` toward argv-based launching.
+- Bounded retry and cooperative cancellation checks for optional OpenAI planning.
+- AssistantBridge shutdown improvements for confirmation waits and worker joins.
+- Cooperative voice-thread shutdown rather than forced termination.
+- Event-based microphone test cancellation.
+- Windows DPAPI protection for persistent memory where available, with backward-compatible reads.
+- Optional Windows Credential Manager/keyring dependency and PyInstaller hidden import.
+
+### v6.0.2 — Ollama provider
+
+The changelog records:
+
+- Optional local Ollama provider for free-form planning without an API key.
+- Local rules retained as the offline default.
+- Ollama endpoint restriction to localhost-oriented settings.
+- Provider failure handling and regression tests.
+
+### v6.0.3 — Ollama model selection and URL validation
+
+The changelog records:
+
+- Separate configurable Ollama model selection, with `llama3` as the documented default.
+- Separation of OpenAI and Ollama model settings.
+- Strict URL parsing instead of prefix-only validation.
+- Arabic messaging for missing local models.
+- Runtime, README and installer version metadata synchronization.
+
+### v6.0.4 RC — network hardening and release documentation
+
+The changelog records:
+
+- Strict Ollama localhost/127.0.0.1 URL validation on the standard port.
+- HTTP redirects disabled for Ollama requests.
+- Regression tests for redirects, malicious URL forms, invalid ports, missing models and provider failures.
+- Windows executable version metadata.
+- Security audit, known-issues list and Windows release guide.
+- The release remained a source-only release candidate without a verified Windows binary in the archive.
+
+### v6.1 — Milestone 1: Persona and Voice architecture
+
+The changelog records:
+
+- PersonaManager and NOVA Original default persona.
+- Custom persona persistence and validation.
+- VoiceProfileManager with legacy Windows Arabic/English profiles and themed profile presets.
+- Persona style prompt routing that must not change permissions or execution tools.
+- Voice profile routing into Windows TTS for the supported fields.
+- Context-menu selection of personas and voice profiles.
+- Ollama default model routing correction.
+- Architecture roadmap and Windows GitHub Actions workflow.
+- Explicitly planned, not completed: NOVA CODE, NOVA EDIT and NOVA BLENDER.
+
+The source-level audit in Sections 5–6 explains why the Persona/Voice milestone still needs integration work before it should be called a finished studio experience.
