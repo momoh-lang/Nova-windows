@@ -911,3 +911,18 @@ The changelog records:
 - Explicitly planned, not completed: NOVA CODE, NOVA EDIT and NOVA BLENDER.
 
 The source-level audit in Sections 5–6 explains why the Persona/Voice milestone still needs integration work before it should be called a finished studio experience.
+
+
+## 16. Source archive integrity and repository import status
+
+- Source archive: `NOVA-6.1.2-wip.zip`
+- Archive size: 5,833,365 bytes.
+- ZIP entries: 211 (including directory entries).
+- Uncompressed content size: 6,518,089 bytes.
+- SHA-256: `b476359b0532fa7988bcc83814b7db87db3ec41cfa0b7e9814129101c8cb89ed`.
+- The archive includes a safe `.env.example` containing an empty `OPENAI_API_KEY` placeholder, not an actual key.
+- The archive's own `.gitignore` excludes `.env`, logs, settings, screenshots, caches, build output and model folders. The repository root also has a protective `.gitignore`.
+
+**Repository import status at this update:** the master plan, root README and root `.gitignore` are committed. The full source tree is **not yet committed**. The available GitHub connection can create text files and Git objects, but it does not expose a binary-archive upload/push operation for transferring the mounted ZIP directly. I will not claim the source was uploaded or create fake placeholder source files. The ZIP remains available as the audited source archive and can be imported by extracting it locally or uploading its extracted contents through GitHub's web interface.
+
+Before source import, compare the ZIP SHA-256 above with the file being imported. Extract the inner `NOVA/` directory contents into the repository root, then verify that `app/`, `assets/`, `tests/`, `packaging/`, `.github/`, `run_nova.bat`, `run_tests.py`, `requirements.txt`, and the project documentation are present. Review ignored/private files before committing.
