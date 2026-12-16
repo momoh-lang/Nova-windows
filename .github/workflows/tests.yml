@@ -14,10 +14,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: nova-tests-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   unit-tests:
     name: Unit tests (Windows / Python 3.12)
