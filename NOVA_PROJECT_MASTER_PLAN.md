@@ -926,3 +926,28 @@ The source-level audit in Sections 5–6 explains why the Persona/Voice mileston
 **Repository import status at this update:** the master plan, root README and root `.gitignore` are committed. The full source tree is **not yet committed**. The available GitHub connection can create text files and Git objects, but it does not expose a binary-archive upload/push operation for transferring the mounted ZIP directly. I will not claim the source was uploaded or create fake placeholder source files. The ZIP remains available as the audited source archive and can be imported by extracting it locally or uploading its extracted contents through GitHub's web interface.
 
 Before source import, compare the ZIP SHA-256 above with the file being imported. Extract the inner `NOVA/` directory contents into the repository root, then verify that `app/`, `assets/`, `tests/`, `packaging/`, `.github/`, `run_nova.bat`, `run_tests.py`, `requirements.txt`, and the project documentation are present. Review ignored/private files before committing.
+
+
+---
+
+## 18. Source extraction completion — 17 December 2026
+
+**Status: SUCCESS — source archive extracted and committed to the private GitHub repository.**
+
+- Workflow: `.github/workflows/extract-source.yml`
+- Successful GitHub Actions run: [run #2](https://github.com/momoh-lang/Nova-windows/actions/runs/49924375627)
+- Trigger: `workflow_dispatch`
+- Workflow revision used: `3c2763e718c68a6b46b3ae7c1b3df33e11661d51` (the rebase-before-push fix).
+- Job result: `success`; extraction and commit/push steps both completed successfully.
+- Source archive retained in repository: `NOVA-6.1.2-wip.zip` (5,833,365 bytes).
+- Extracted source is at the repository root, not nested under `NOVA/NOVA`.
+- GitHub recursive tree verification: 173 tracked files and 37 directories at the time of verification (tree not truncated).
+- Verified root paths include `app/`, `assets/`, `data/`, `docs/`, `packaging/`, `tests/`, and `tools/`.
+- Verified memory package files include `app/memory/session.py` and `app/memory/store.py`.
+- Verified root documentation includes `CHANGELOG.md`, `KNOWN_ISSUES.md`, `SECURITY_AUDIT.md`, `TEST_REPORT.md`, and `WINDOWS_RELEASE_GUIDE.md`.
+- Verified `.env.example` is present. The recursive-tree scan found no paths matching the checked secret/private-key, local-environment, cache, virtual-environment, user-data, or log directory patterns.
+- The archive's `.github/workflows/windows-build.yml` was intentionally excluded from the automated extraction commit because the GitHub App token used by the workflow cannot write workflow files. The repository's existing extraction workflow remains managed separately.
+
+**Important verification boundary:** this confirms GitHub Actions extracted and pushed the source tree. It does not mean NOVA has been freshly tested on a real Windows computer, that a Windows installer/EXE has been built, or that historical test counts in `TEST_REPORT.md` have been rerun.
+
+**Next work:** perform a source-tree and configuration review from the committed repository, compare the extracted tree against the ZIP inventory, inspect packaging/build workflow permissions, and only then begin the prioritized implementation fixes. Preserve the original source and work on a separate branch for each development phase.
