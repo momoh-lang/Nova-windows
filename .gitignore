@@ -1,54 +1,15 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-.Python
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
-# Virtual environments
-.venv/
 venv/
-env/
-
-# Secrets and local configuration
 .env
-.env.*
-!.env.example
-*.pem
-*.key
-secrets.json
-credentials.json
-
-# Local user data and logs
-logs/*
-!logs/.gitkeep
-memory/*
-!memory/.gitkeep
-user_data/
-userdata/
-*.log
-
-# Build outputs
+logs/*.log
+logs/*.log.*
+data/settings.json
+data/settings.corrupt-*.json
+data/settings.json.tmp
+data/nova.lock
+data/screenshots/
+data/game_profiles.json
+__pycache__/
+*.pyc
 build/
 dist/
-*.spec.bak
-*.msi
-*.exe
-*.zip
-*.7z
-
-# IDE / OS
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Temporary files
-*.tmp
-*.bak
-*.old
+models/

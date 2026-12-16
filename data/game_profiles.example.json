@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "my_platformer": {
+      "window_title": "My Platformer",
+      "local_only": true,
+      "actions": {
+        "jump": [ { "key": "space", "hold": 0.1 } ],
+        "run_right": [ { "key": "d", "hold": 1.0 }, { "wait": 0.2 } ]
+      }
+    }
+  }
+}

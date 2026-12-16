@@ -1,0 +1,4 @@
+# فقط لإعادة توليد صور الدب (tools/render_sprites.py). لا يلزم للتشغيل ولا للبناء؛ الصور الجاهزة داخل assets/character/sprites.
+numpy>=1.26
+opencv-python-headless>=4.9
+pillow>=10.0

@@ -1,0 +1,20 @@
+# --- الأساسيات (واجهة + صوت) ---
+# ملاحظة Python 3.13/3.14: الحدود الدنيا أدناه تتبع أول إصدارات تنشر عجلات لتلك الإصدارات حسب علمنا،
+# وهي غير مُجرَّبة هنا (بيئة التطوير Linux/3.12 بلا إنترنت). الحكم الفعلي: check_setup.py --deps على جهازك.
+# PySide6-Essentials = QtCore/QtGui/QtWidgets (كل ما يستورده NOVA) بدون WebEngine/Addons (~170MB أقل في EXE)
+PySide6-Essentials>=6.6; python_version < "3.14"
+PySide6-Essentials>=6.10; python_version >= "3.14"
+SpeechRecognition>=3.10.4
+sounddevice>=0.4.6
+vosk>=0.3.45
+# --- التحكم بالجهاز (Phase 4) ---
+pyautogui>=0.9.54
+pillow>=10.0; python_version < "3.14"
+pillow>=11.3; python_version >= "3.14"
+send2trash>=1.8
+pygetwindow>=0.0.9; sys_platform == "win32"
+pywinauto>=0.6.8; sys_platform == "win32"
+# تخزين أسرار اختياري في Windows Credential Manager عبر keyring
+keyring>=25.0; sys_platform == "win32"
+# --- اختياري: OCR محلي (يحتاج أيضًا تثبيت برنامج Tesseract-OCR على Windows) ---
+# pytesseract>=0.3.10

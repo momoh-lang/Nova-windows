@@ -1,0 +1,61 @@
+{
+ "version": 1,
+ "frame_size": 192,
+ "fps": 12,
+ "states": {
+  "IDLE": {
+   "file": "idle.png",
+   "frames": 36,
+   "cols": 6,
+   "loop": true
+  },
+  "LISTENING": {
+   "file": "listening.png",
+   "frames": 24,
+   "cols": 6,
+   "loop": true
+  },
+  "THINKING": {
+   "file": "thinking.png",
+   "frames": 24,
+   "cols": 6,
+   "loop": true
+  },
+  "EXECUTING": {
+   "file": "executing.png",
+   "frames": 12,
+   "cols": 6,
+   "loop": true
+  },
+  "SPEAKING": {
+   "file": "speaking.png",
+   "frames": 12,
+   "cols": 6,
+   "loop": true
+  },
+  "ERROR": {
+   "file": "error.png",
+   "frames": 18,
+   "cols": 6,
+   "loop": false
+  },
+  "SLEEPING": {
+   "file": "sleeping.png",
+   "frames": 36,
+   "cols": 6,
+   "loop": true
+  },
+  "DONE": {
+   "file": "done.png",
+   "frames": 12,
+   "cols": 6,
+   "loop": true
+  },
+  "WALK": {
+   "file": "walk.png",
+   "frames": 9,
+   "cols": 6,
+   "loop": true
+  }
+ }
+}
