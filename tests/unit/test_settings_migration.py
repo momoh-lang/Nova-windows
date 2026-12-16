@@ -57,6 +57,18 @@ class StrictBooleans(SettingsCase):
     def test_low_performance_mode_defaults_off(self):
         self.assertFalse(S.Settings().low_performance_mode)
 
+    def test_voice_profile_override_is_opt_in_and_persistent(self):
+        self.assertFalse(S.Settings().voice_profile_overridden)
+        s = S.Settings(active_voice_profile_id="voice_batman", voice_profile_overridden="true")
+        self.assertTrue(s.voice_profile_overridden)
+        s.save()
+        loaded = S.Settings.load()
+        self.assertTrue(loaded.voice_profile_overridden)
+        self.assertEqual(loaded.active_voice_profile_id, "voice_batman")
+
+    def test_voice_profile_override_rejects_invalid_boolean_safely(self):
+        self.assertFalse(S.Settings(voice_profile_overridden="maybe").voice_profile_overridden)
+
     def test_safe_mode_defaults_off_and_accepts_legacy_missing_field(self):
         self.assertFalse(S.Settings().safe_mode)
         self.assertFalse(S.Settings._migrate({"schema_version": 4}).get("safe_mode", False))
