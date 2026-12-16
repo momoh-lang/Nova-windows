@@ -12,6 +12,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Extract safe project files
         shell: bash
@@ -42,17 +45,14 @@ jobs:
               for info in zf.infolist():
                   raw = info.filename.replace("\\", "/")
                   p = PurePosixPath(raw)
-
                   if p.is_absolute() or ".." in p.parts:
                       skipped.append((raw, "unsafe path"))
                       continue
-
                   parts = list(p.parts)
                   if parts and parts[0].lower() == "nova":
                       parts = parts[1:]
                   if not parts or info.is_dir():
                       continue
-
                   name = parts[-1]
                   lower_parts = [x.lower() for x in parts]
                   if any(x in blocked_dirs for x in lower_parts):
@@ -69,7 +69,6 @@ jobs:
                       continue
                   if name.lower() in {"thumbs.db", "desktop.ini", ".ds_store"}:
                       continue
-
                   target = Path(*parts)
                   target.parent.mkdir(parents=True, exist_ok=True)
                   with zf.open(info) as src, target.open("wb") as dst:
@@ -95,4 +94,6 @@ jobs:
             exit 0
           fi
           git commit -m "Extract NOVA 6.1.2 source archive"
-          git push
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
