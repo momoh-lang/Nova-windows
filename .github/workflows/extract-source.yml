@@ -19,7 +19,6 @@ jobs:
           python - <<'PY'
           from pathlib import Path, PurePosixPath
           from zipfile import ZipFile
-          import os
           import shutil
 
           archive = Path("NOVA-6.1.2-wip.zip")
@@ -29,7 +28,7 @@ jobs:
           blocked_dirs = {
               "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
               "node_modules", ".venv", "venv", "userdata", "user_data",
-              "memory", "logs", "log", "build", "dist"
+              "logs", "log", "build", "dist"
           }
           blocked_names = {
               ".env", ".env.local", ".env.production", "id_rsa",
@@ -59,7 +58,10 @@ jobs:
                   if any(x in blocked_dirs for x in lower_parts):
                       skipped.append((raw, "excluded directory"))
                       continue
-                  if name.lower() in blocked_names or name.lower().startswith(".env"):
+                  if name.lower() in blocked_names:
+                      skipped.append((raw, "possible secret/config"))
+                      continue
+                  if name.lower().startswith(".env") and name.lower() != ".env.example":
                       skipped.append((raw, "possible secret/config"))
                       continue
                   if Path(name).suffix.lower() in blocked_suffixes:
@@ -87,7 +89,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add -A -- . ':!.github/workflows/windows-build.yml'
           if git diff --cached --quiet; then
             echo "No extracted changes to commit."
             exit 0
