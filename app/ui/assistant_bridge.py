@@ -46,6 +46,8 @@ class AssistantBridge(QObject):
         persona = self.personas.get(settings.active_persona_id) or self.personas.active()
         self.activity_log = ActivityLog()
         self.activity_log.add_listener(lambda e: self.activity.emit(e.format()))
+        if not settings.voice_profile_overridden and getattr(persona, "voice_profile_id", None):
+            settings.active_voice_profile_id = persona.voice_profile_id
         self.core = AssistantCore(settings, confirm=self._confirm_from_worker,
                                   on_state=self.state_changed.emit, activity=self.activity_log,
                                   persona=persona)
@@ -77,7 +79,8 @@ class AssistantBridge(QObject):
             return False
         self.personas.select(persona.id)
         self.settings.active_persona_id = persona.id
-        self.settings.active_voice_profile_id = persona.voice_profile_id
+        if not self.settings.voice_profile_overridden:
+            self.settings.active_voice_profile_id = persona.voice_profile_id or self.settings.active_voice_profile_id
         self.settings.save()
         self.core.set_persona(persona)
         return True
@@ -88,6 +91,7 @@ class AssistantBridge(QObject):
             return False
         self.voice_profiles.select(profile.id)
         self.settings.active_voice_profile_id = profile.id
+        self.settings.voice_profile_overridden = True
         self.settings.save()
         return True
 
