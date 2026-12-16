@@ -1,0 +1,96 @@
+name: Extract NOVA source archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract safe project files
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import os
+          import shutil
+
+          archive = Path("NOVA-6.1.2-wip.zip")
+          if not archive.is_file():
+              raise SystemExit("NOVA-6.1.2-wip.zip was not found in the repository root.")
+
+          blocked_dirs = {
+              "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
+              "node_modules", ".venv", "venv", "userdata", "user_data",
+              "memory", "logs", "log", "build", "dist"
+          }
+          blocked_names = {
+              ".env", ".env.local", ".env.production", "id_rsa",
+              "id_ed25519", "credentials.json", "token.json"
+          }
+          blocked_suffixes = {".pyc", ".pyo", ".pem", ".key", ".p12", ".pfx"}
+          written = 0
+          skipped = []
+
+          with ZipFile(archive) as zf:
+              for info in zf.infolist():
+                  raw = info.filename.replace("\\", "/")
+                  p = PurePosixPath(raw)
+
+                  if p.is_absolute() or ".." in p.parts:
+                      skipped.append((raw, "unsafe path"))
+                      continue
+
+                  parts = list(p.parts)
+                  if parts and parts[0].lower() == "nova":
+                      parts = parts[1:]
+                  if not parts or info.is_dir():
+                      continue
+
+                  name = parts[-1]
+                  lower_parts = [x.lower() for x in parts]
+                  if any(x in blocked_dirs for x in lower_parts):
+                      skipped.append((raw, "excluded directory"))
+                      continue
+                  if name.lower() in blocked_names or name.lower().startswith(".env"):
+                      skipped.append((raw, "possible secret/config"))
+                      continue
+                  if Path(name).suffix.lower() in blocked_suffixes:
+                      skipped.append((raw, "sensitive file type"))
+                      continue
+                  if name.lower() in {"thumbs.db", "desktop.ini", ".ds_store"}:
+                      continue
+
+                  target = Path(*parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with zf.open(info) as src, target.open("wb") as dst:
+                      shutil.copyfileobj(src, dst)
+                  written += 1
+
+          if written == 0:
+              raise SystemExit("No project files were extracted. Check the archive structure.")
+          print(f"Extracted {written} files into the repository root.")
+          print(f"Skipped {len(skipped)} entries for safety.")
+          for item, reason in skipped[:100]:
+              print(f"SKIPPED: {item} ({reason})")
+          PY
+
+      - name: Commit extracted source
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit."
+            exit 0
+          fi
+          git commit -m "Extract NOVA 6.1.2 source archive"
+          git push
