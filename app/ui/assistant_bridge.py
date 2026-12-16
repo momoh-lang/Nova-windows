@@ -190,8 +190,11 @@ class AssistantBridge(QObject):
                         self.question_asked.emit(reply.text)
                     if reply.text and not reply.stopped:
                         persona = self.core.persona
-                        profile_id = getattr(persona, "voice_profile_id", self.settings.active_voice_profile_id)
-                        self.tts.speak(reply.text, voice_profile=self.voice_profiles.get(profile_id))
+                        profile = self.voice_profiles.for_reply(
+                            self.settings.active_voice_profile_id,
+                            getattr(persona, "voice_profile_id", None),
+                        )
+                        self.tts.speak(reply.text, voice_profile=profile)
                 else:
                     self.replied.emit("", False)
             except BaseException:               # لا يموت الـthread أبدًا بصمت
