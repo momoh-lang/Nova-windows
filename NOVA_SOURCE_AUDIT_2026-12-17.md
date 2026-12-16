@@ -19,9 +19,9 @@
 
 **Observed:** `AssistantBridge.set_voice_profile()` saved the user's selected profile to `settings.active_voice_profile_id`, but the reply worker selected `self.core.persona.voice_profile_id` first. A manually selected voice could therefore appear selected in the UI but not be used for spoken replies.
 
-**Change:** added `VoiceProfileManager.for_reply()`; reply speech now resolves the explicit active setting first, then the active persona's default, then the manager's active profile.
+**Change:** added `VoiceProfileManager.for_reply()`; reply speech resolves the active user selection first, then the persona default, then the manager default. Added the persisted `voice_profile_overridden` setting so changing persona updates the default voice only until the user explicitly chooses a voice; an explicit choice now survives later persona changes.
 
-**Files:** `app/voice/studio.py`, `app/ui/assistant_bridge.py`.
+**Files:** `app/voice/studio.py`, `app/ui/assistant_bridge.py`, `app/config/settings.py`, `tests/unit/test_settings_migration.py`.
 
 ### 2. Language-specific voice assignments were not used by TTS
 
@@ -39,7 +39,7 @@ Added tests for:
 - Manager-active fallback when neither ID resolves.
 - English language-specific voice assignment reaching the generated System.Speech script.
 
-**File:** `tests/unit/test_personas_and_voice.py`.
+**Files:** `tests/unit/test_personas_and_voice.py`, `tests/unit/test_settings_migration.py`.
 
 **Verification status:** tests have been authored but have not yet been executed in this environment. Do not describe them as passing until a test run completes.
 
@@ -57,11 +57,13 @@ The managers support persistence and several data operations, but the current NO
 
 **Next:** implement focused studio dialogs after the speech engine behavior is reliable.
 
-### P1 — No Windows build workflow is currently present in the extracted repository
+### P1 — Windows CI has test automation but no verified release build yet
 
-The extraction process intentionally excluded `.github/workflows/windows-build.yml` because the extraction token could not write workflow files. The repository currently contains the extraction workflow; a verified Windows build workflow still needs to be added separately. `build_windows.bat`, PyInstaller spec, and Inno Setup script are present.
+Added `.github/workflows/tests.yml` on the working branch. It runs the existing unit and legacy test runner on Windows/Python 3.12 and uploads the generated test report as an artifact. The workflow has not yet been observed running; the tests are not yet claimed as passing.
 
-**Next:** add a least-privilege Windows CI workflow on a separate change, build on a Windows runner, preserve build logs and artifacts, and run the packaged app's `--selftest`. A CI build is not a substitute for testing on a real user PC.
+The extraction process intentionally excluded `.github/workflows/windows-build.yml` because the extraction token could not write workflow files. `build_windows.bat`, the PyInstaller spec, and the Inno Setup script are present.
+
+**Next:** after the test workflow is green, add a separate least-privilege Windows release-build workflow, preserve build logs and artifacts, and run the packaged app's `--selftest`. A CI build is not a substitute for testing on a real user PC.
 
 ### P2 — Version identity needs reconciliation before release
 
