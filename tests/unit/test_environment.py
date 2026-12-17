@@ -165,7 +165,7 @@ class PackagingFiles(unittest.TestCase):
         for name in ("run_nova.bat", "setup_windows.bat"):
             text = self.read(name)
             self.assertIn("chcp 65001", text, name)
-            self.assertIn('cd /d "%~dp0"', name)
+            self.assertIn('cd /d "%~dp0"', text, name)
             self.assertNotRegex(text, r'(?<!")%~dp0[^"\s]', name)         # %~dp0 دائمًا داخل علامات اقتباس
             for line in text.splitlines():
                 if "venv\\Scripts" in line and "echo" not in line.lower():
