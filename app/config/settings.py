@@ -32,7 +32,7 @@ DEFAULT_PERMISSIONS = {
 MAX_AUTO_LANGUAGES = 4   # كل لغة اكتشاف تلقائي = طلب إنترنت إضافي، فنحدّها
 
 
-SCHEMA_VERSION = 5          # 1 = Phase<=3.5، 2 = Phase 4، 3 = Phase 4.5، 4 = NOVA 6 performance، 5 = security
+SCHEMA_VERSION = 6          # 6 = independent user voice-profile override
 SIZE_RANGE = (80, 500)
 
 
@@ -111,6 +111,7 @@ class Settings:
     ollama_url: str = OLLAMA_DEFAULT_URL
     active_persona_id: str = "nova_original"
     active_voice_profile_id: str = "windows_en"
+    voice_profile_overridden: bool = False  # True only after the user explicitly selects a voice
     tts_enabled: bool = False                # NOVA تتكلم بصوت
     tts_rate: int = 0                        # -10..10 (سرعة الصوت)
     tts_volume: int = 100                    # 0..100
@@ -170,6 +171,7 @@ class Settings:
                 setattr(self, field_name, fallback)
             else:
                 setattr(self, field_name, value.strip().lower())
+        self.voice_profile_overridden = to_bool(self.voice_profile_overridden, False)
         self.tts_enabled = to_bool(self.tts_enabled, False)
         self.tts_rate = int(_clamp(self.tts_rate, -10, 10, 0))
         self.tts_volume = int(_clamp(self.tts_volume, 0, 100, 100))

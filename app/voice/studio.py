@@ -148,6 +148,11 @@ class VoiceProfileManager:
     def active(self) -> VoiceProfile:
         return self._profiles.get(self._active_id, self._profiles["windows_en"])
 
+    def for_reply(self, preferred_id: Optional[str] = None,
+                  fallback_id: Optional[str] = None) -> VoiceProfile:
+        """Resolve spoken replies: the user's explicit selection wins over the persona default."""
+        return self.get(preferred_id) or self.get(fallback_id) or self.active()
+
     def select(self, profile_id: str) -> VoiceProfile:
         profile = self.get(profile_id)
         if profile is None:

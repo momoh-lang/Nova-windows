@@ -98,7 +98,8 @@ class SpeechOutput:
         lang = language or ("ar" if is_arabic(text) else "en")
         rate = getattr(voice_profile, "rate", s.tts_rate)
         volume = getattr(voice_profile, "volume", s.tts_volume)
-        voice = getattr(voice_profile, "voice_name", s.tts_voice)
+        resolver = getattr(voice_profile, "voice_for", None)
+        voice = resolver(lang) if callable(resolver) else getattr(voice_profile, "voice_name", s.tts_voice)
         script = build_script(rate, volume, lang, voice)
         try:
             proc = self._launcher(script)

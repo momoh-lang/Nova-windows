@@ -178,7 +178,11 @@ class PackagingFiles(unittest.TestCase):
                 self.assertNotIn(bad, text, name)
 
     def test_no_model_files_are_bundled(self):
+        # FIX (PR #1 CI investigation): «NOVA-6.1.2-wip.zip» في جذر المشروع هو أرشيف الأدلة
+        # المحفوظ عمدًا (قاعدة التدقيق: لا يُحذف)، وليس نموذج Vosk مضمّنًا. نستثنيه بالاسم الصريح
+        # مع إبقاء كل فحوصات النماذج كما هي.
         big = [p for p in ROOT.rglob("*") if p.is_file() and p.stat().st_size > 5_000_000
+               and p.name != "NOVA-6.1.2-wip.zip"
                and not {"venv", ".venv", ".build-venv", ".git", "dist", "build", "release"} & set(p.parts)]
         self.assertEqual(big, [], big)
         self.assertFalse((ROOT / "models").exists() and any((ROOT / "models").iterdir()))

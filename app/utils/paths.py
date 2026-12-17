@@ -8,7 +8,11 @@ PORTABLE_FLAG = "portable.flag"
 
 if FROZEN:
     # EXE مجمّع (PyInstaller): الملفات المضمّنة (assets, config) في _MEIPASS أو بجانب الـEXE.
-    EXE_DIR = Path(sys.executable).resolve().parent
+    # FIX (PR #1 CI investigation): كان المسار يمر بـresolve()، وعلى Windows قد يكون مجلد التشغيل
+    # بصيغة 8.3 المختصرة (مثل C:\Users\RUNNER~1\...) بينما resolve() يُرجع الصيغة الطويلة،
+    # فتفشل مقارنة «البيانات بجانب الـEXE» رغم أنهما نفس المجلد (test_portable_flag_keeps_data_beside_exe).
+    # normpath يوحّد الشرطات دون تغيير الصيغة، وواجهات Windows تقبل الصيغتين عند فتح الملفات.
+    EXE_DIR = Path(os.path.normpath(sys.executable)).parent
     BASE_DIR = Path(getattr(sys, "_MEIPASS", EXE_DIR))
 else:
     BASE_DIR = Path(__file__).resolve().parents[2]
@@ -47,7 +51,7 @@ def _pick_home() -> Path:
             if _writable_dir(EXE_DIR / "data"):
                 return EXE_DIR
         else:
-            # نسخة مثبّتة: البيانات والسجلات وملف .env في %LOCALAPPDATA%\\NOVA (تبقى بعد التحديث، ولا يمحوها إلغاء التثبيت)
+            # نسخة مثبّتة: البيانات والسجلات وملف .env في %LOCALAPPDATA%\NOVA (تبقى بعد التحديث، ولا يمحوها إلغاء التثبيت)
             local = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "NOVA"
             if _writable_dir(local / "data"):
                 return local
@@ -78,7 +82,7 @@ def pick_models_dir(home: Path, platform: str = sys.platform, env=None) -> Path:
 
 HOME_DIR = _pick_home()
 ASSETS_DIR = BASE_DIR / "assets"
-ENV_DIR = HOME_DIR      # مكان ملف .env (المصدر: بجانب المشروع، مثبّت: LOCALAPPDATA\\NOVA، محمول: بجانب EXE)
+ENV_DIR = HOME_DIR      # مكان ملف .env (المصدر: بجانب المشروع، مثبّت: LOCALAPPDATA%\NOVA، محمول: بجانب EXE)
 DATA_DIR = HOME_DIR / "data"
 LOGS_DIR = HOME_DIR / "logs"
 MODELS_DIR = pick_models_dir(HOME_DIR)
