@@ -160,20 +160,20 @@ class PlannerSafety(unittest.TestCase):
 
     def test_valid_plan_filtered_to_known_args(self):
         pl = LLMPlanner(self.reg, transport=reply({"steps": [{"tool": "open_app", "args": {"name": "notepad", "x": 1}}]}))
-        plan = pl.parse("make notes")
+        plan = pl.plan("make notes")
         self.assertEqual(plan.steps[0].args, {"name": "notepad"})
         self.assertEqual(plan.source, "llm")
 
     def test_invented_or_programmatic_only_tools_rejected(self):
         for tool in ("format_disk", "run_command", "exec", ""):
-            plan = LLMPlanner(self.reg, transport=reply({"steps": [{"tool": tool, "args": {"command": "x"}}]})).parse("x")
+            plan = LLMPlanner(self.reg, transport=reply({"steps": [{"tool": tool, "args": {"command": "x"}}]})).plan("x")
             self.assertTrue(plan.error and not plan.steps, tool)
             self.assertTrue(plan.error, tool)
 
     def test_nested_or_oversized_args_rejected(self):
         for args in ({"name": {"a": 1}}, {"text": "x" * 5000}, {"keys": ["ctrl"] * 9}):
             tool = "type_text" if "text" in args else ("press_keys" if "keys" in args else "open_app")
-            plan = LLMPlanner(self.reg, transport=reply({"steps": [{"tool": tool, "args": args}]})).parse("x")
+            plan = LLMPlanner(self.reg, transport=reply({"steps": [{"tool": tool, "args": args}]})).plan("x")
             self.assertTrue(plan.error, args)
 
     def test_caps_and_garbage(self):
@@ -189,7 +189,7 @@ class PlannerSafety(unittest.TestCase):
             sent["p"] = payload
             return {"choices": [{"message": {"content": json.dumps({"steps": [], "reply": "hi"})}}]}
 
-        LLMPlanner(self.reg, transport=transport).parse("hello")
+        LLMPlanner(self.reg, transport=transport).plan("hello")
         system = sent["p"]["messages"][0]["content"]
         self.assertNotIn("run_command", system)
         self.assertIn("open_app", system)
@@ -197,9 +197,9 @@ class PlannerSafety(unittest.TestCase):
     def test_ollama_default_model_is_used_by_provider_and_payload(self):
         provider = mock.Mock()
         provider.complete.return_value = {"choices": [{"message": {"content": json.dumps({"steps": [], "reply": "ok"})}}]}
-        planner = LLMPlanner(self.reg, model_name="llama3", provider_name="ollama", provider=provider)
+        planner = LLMPlanner(self.reg, model="llama3", provider_name="ollama", provider=provider)
         self.assertEqual(planner.model, "llama3")
-        planner.parse("hello")
+        planner.plan("hello")
         payload = provider.complete.call_args.args[0]
         self.assertEqual(payload["model"], "llama3")
 
@@ -208,13 +208,13 @@ class PlannerSafety(unittest.TestCase):
             raise urllib.error.URLError("no network")
 
         with self.assertRaises(LLMUnavailable):
-            LLMPlanner(self.reg, transport=offline).parse("x")
+            LLMPlanner(self.reg, transport=offline).plan("x")
 
         def http401(payload, key):
             raise urllib.error.HTTPError("u", 401, "bad", {}, None)
 
         try:
-            LLMPlanner(self.reg, transport=http401).parse("x")
+            LLMPlanner(self.reg, transport=http401).plan("x")
         except LLMUnavailable as e:
             self.assertNotIn(KEY, str(e))
 
@@ -227,7 +227,7 @@ class PlannerSafety(unittest.TestCase):
                 raise urllib.error.URLError("temporary")
             return {"choices": [{"message": {"content": json.dumps({"reply": "ok"})}}]}
 
-        plan = LLMPlanner(self.reg, transport=flaky).parse("x")
+        plan = LLMPlanner(self.reg, transport=flaky).plan("x")
         self.assertEqual(plan.reply, "ok")
         self.assertEqual(len(calls), 3)
 
@@ -235,7 +235,7 @@ class PlannerSafety(unittest.TestCase):
         called = []
         planner = LLMPlanner(self.reg, transport=lambda p, k: called.append(1) or {})
         with self.assertRaises(LLMUnavailable):
-            planner.parse("x", should_stop=lambda: True)
+            planner.plan("x", should_stop=lambda: True)
         self.assertEqual(called, [])
 
     def test_ollama_provider_normalizes_local_chat_response(self):
@@ -315,7 +315,7 @@ class PlannerSafety(unittest.TestCase):
         with mock.patch.object(SEC, "BASE_DIR", Path(tempfile.mkdtemp())):
             SEC.reload_env()
             with self.assertRaises(LLMUnavailable):
-                LLMPlanner(self.reg).parse("x")
+                LLMPlanner(self.reg).plan("x")
 
 
 class EndToEndWithAI(unittest.TestCase):
