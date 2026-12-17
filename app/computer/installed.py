@@ -75,7 +75,12 @@ def _score(query: str, name: str) -> float:
     if len(qk) >= 3 and (nk.startswith(qk) or qk.startswith(nk)):
         return 0.95
     if len(qk) >= 4 and (qk in nk or nk in qk):
-        return 0.92
+        # FIX (PR #1 CI investigation): partial containment alone is not strong enough
+        # evidence for the "confident" threshold. "chrom" inside "Google Chrome" (a real
+        # Start Menu shortcut on any machine) used to score 0.92, so the parser silently
+        # planned open_installed() instead of asking the typo-confirmation question.
+        # Keep it a strong candidate the user is asked about, but never auto-launch.
+        return 0.88
     qs, ns = skeleton(query), skeleton(name)
     if len(qs) >= 3 and len(ns) >= 3:
         if qs == ns:
