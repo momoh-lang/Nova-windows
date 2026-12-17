@@ -247,7 +247,20 @@ def clear_cache() -> None:
 
 
 def find(query: str) -> Tuple[Optional[Entry], bool]:
-    return match(query, entries())
+    """(أفضل مطابقة، واثق؟) من البرامج المثبّتة، مع تفضيل تهجئة الفهرس عند الشك.
+
+    FIX (PR #1 CI investigation): على أجهزة Windows حقيقية (مثل عدّاء CI) توجد اختصارات
+    مثل «Google Chrome» في قائمة Start، فكان «open chrom» يجد مطابقة جزئية غير واثقة
+    ويسأل عن «Google Chrome» بدل سؤال التهجئة المعروف «chrome»، بينما على Linux (لا
+    اختصارات) كان يسأل «chrome» دائمًا. لضمان سلوك حتمي موحّد عبر الأجهزة: إذا كان
+    الاسم يشبه خطأً إملائيًا لبرنامج معروف في catalog.py فلا نرجع المرشّح المثبّت
+    الضبابي؛ يرجع المحلّل عندئذ لسؤال الفهرس الثابت (وبعد تأكيد المستخدم يفتح عبر open_app)."""
+    entry, sure = match(query, entries())
+    if entry is not None and not sure:
+        from app.computer.catalog import suggest_app    # استيراد محلي: لا دورة استيراد
+        if suggest_app(query):
+            return None, False
+    return entry, sure
 
 
 def is_allowed_target(target: str, roots: Optional[Iterable[Path]] = None) -> bool:
