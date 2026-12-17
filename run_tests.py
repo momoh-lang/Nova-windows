@@ -33,7 +33,7 @@ def _ci_emit(level: str, message: str) -> None:
     """بث رسالة كأمر سير عمل GitHub Actions (::error ::) لتظهر في تعليقات check-run.
 
     FIX (PR #1 CI investigation): حصة رفع Artifacts منتهية، فلا يمكن تنزيل سجل المهمة
-    ولا TEST_REPORT.md المرفوع. أوامر السير العمل تظهر مباشرة في تعليقات check-run
+    ولا TEST_REPORT.md المرفوع. أوامر السير عمل تظهر مباشرة في تعليقات check-run
     التي تُقرأ بدون صلاحيات admin، فتتيح تشخيص الفشلات من واجهة PR."""
     if os.environ.get("GITHUB_ACTIONS") != "true":
         return
@@ -97,8 +97,16 @@ def run_legacy():
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
         r = subprocess.run([sys.executable, script], capture_output=True, text=True, encoding="utf-8", env=env)
         m = re.search(r"(\d+)/(\d+) checks passed", r.stdout)
-        rows.append((script, label, f"{m.group(1)}/{m.group(2)}" if m else "?", r.returncode == 0,
-                     round(time.time() - t0, 1)))
+        counts = f"{m.group(1)}/{m.group(2)}" if m else "?"
+        ok = r.returncode == 0
+        # FIX (PR #1 CI investigation): السكربتات الأصلية لا تبث تعليقات CI بنفسها؛
+        # عند فشلها نلتقط آخر أسطرها حتى يظهر أي فحص فشل في تعليقات check-run
+        # دون الحاجة لسجل المهمة (المحجوب بصلاحيات admin).
+        if not ok:
+            tail = (r.stdout or "").strip().splitlines()[-6:]
+            tail_s = " | ".join(t.strip()[:80] for t in tail if t.strip())
+            _ci_emit("error", f"LEGACY FAIL {script} ({counts}): {tail_s}"[:240])
+        rows.append((script, label, counts, ok, round(time.time() - t0, 1)))
     return rows
 
 
@@ -166,7 +174,7 @@ def write_report(res, unit_secs, legacy, win_note=""):
     Path("TEST_REPORT.md").write_text("\n".join(lines), encoding="utf-8")
     print("\nTEST_REPORT.md written")
     # FIX (PR #1 CI investigation): اطبع التقرير في سجل المهمة أيضًا — حصة رفع Artifacts
-    # منتهية فالرفع يفشل؛ السجل هو القناة المتبقية المتاحة لكل من يفتح تشغيل CI.
+    # منتهية فالرفع قد يفشل؛ السجل هو القناة المتبقية المتاحة لكل من يفتح تشغيل CI.
     try:
         print("\n===== TEST_REPORT.md =====")
         print(Path("TEST_REPORT.md").read_text(encoding="utf-8"))
@@ -197,7 +205,8 @@ def main() -> int:
     if args.report:
         write_report(res, secs, legacy)
     print(f"\nSUMMARY: ran={res.testsRun} failures={len(res.failures)} errors={len(res.errors)} "
-          f"skipped={len(res.skipped)} expected_failures={len(res.expectedFailures)}")
+          f"skipped={len(res.skipped)} expected_failures={len(res.expectedFailures)} "
+          f"legacy_ok={all(l[3] for l in legacy)}")
     for d in res.failures_detail:
         print(d)
     return 0 if res.wasSuccessful() and all(l[3] for l in legacy) else 1
