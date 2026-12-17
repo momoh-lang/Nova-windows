@@ -73,7 +73,9 @@ def _score(query: str, name: str) -> float:
     if qk == nk:
         return 1.0
     if len(qk) >= 3 and (nk.startswith(qk) or qk.startswith(nk)):
-        return 0.95
+        # A prefix is only a candidate, never proof of identity. For example,
+        # "powershell" must not silently launch a shortcut named "PowerShell 7 (x64)".
+        return 0.88
     if len(qk) >= 4 and (qk in nk or nk in qk):
         # FIX (PR #1 CI investigation): partial containment alone is not strong enough
         # evidence for the "confident" threshold. "chrom" inside "Google Chrome" (a real
