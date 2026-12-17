@@ -6,21 +6,13 @@ from pathlib import Path
 FROZEN = bool(getattr(sys, "frozen", False))
 PORTABLE_FLAG = "portable.flag"
 
-
-def _same_dir(a: Path, b: Path) -> bool:
-    """FIX (PR #1 CI investigation): مقارنة مسارين على Windows بطريقة موحّدة.
-    Windows قد يعطي مسار TEMP بصيغة 8.3 المختصرة (C:\\Users\\RUNNER~1\\...) بينما resolve()
-    يعطي الصيغة الطويلة، فنفشل في إيجاد portable.flag ونتيح البيانات إلى LOCALAPPDATA
-    بدل بجانب الـEXE. normcase يحل حالة الأحرف والشرطات، وresolve يحل 8.3 على القرص."""
-    try:
-        return os.path.normcase(str(Path(a).resolve())) == os.path.normcase(str(Path(b).resolve()))
-    except OSError:
-        return False
-
-
 if FROZEN:
     # EXE مجمّع (PyInstaller): الملفات المضمّنة (assets, config) في _MEIPASS أو بجانب الـEXE.
-    EXE_DIR = Path(sys.executable).resolve().parent
+    # FIX (PR #1 CI investigation): كان المسار يمر بـresolve()، وعلى Windows قد يكون مجلد التشغيل
+    # بصيغة 8.3 المختصرة (مثل C:\Users\RUNNER~1\...) بينما resolve() يُرجع الصيغة الطويلة،
+    # فتفشل مقارنة «البيانات بجانب الـEXE» رغم أنهما نفس المجلد (test_portable_flag_keeps_data_beside_exe).
+    # normpath يوحّد الشرطات دون تغيير الصيغة، وواجهات Windows تقبل الصيغتين عند فتح الملفات.
+    EXE_DIR = Path(os.path.normpath(sys.executable)).parent
     BASE_DIR = Path(getattr(sys, "_MEIPASS", EXE_DIR))
 else:
     BASE_DIR = Path(__file__).resolve().parents[2]
@@ -32,12 +24,7 @@ def is_portable(exe_dir: Path = None, frozen: bool = None) -> bool:
     exe_dir = EXE_DIR if exe_dir is None else exe_dir
     frozen = FROZEN if frozen is None else frozen
     try:
-        if not bool(frozen):
-            return False
-        # FIX: قد يصل exe_dir بصيغة 8.3 (من TEMP) بينما مسار EXE الحقيقي بصيغة طويلة، والعكس.
-        # نقارن الشكلين الموحّدين حتى لا نخطئ التعرف على النسخة المحمولة.
-        return any(_same_dir(exe_dir, Path(str(p)).parent) for p in Path(exe_dir).glob("portable.flag")) or \
-            _same_dir(exe_dir / PORTABLE_FLAG.parent, exe_dir) and (Path(exe_dir) / PORTABLE_FLAG).is_file()
+        return bool(frozen) and (Path(exe_dir) / PORTABLE_FLAG).is_file()
     except OSError:
         return False
 
@@ -64,7 +51,7 @@ def _pick_home() -> Path:
             if _writable_dir(EXE_DIR / "data"):
                 return EXE_DIR
         else:
-            # نسخة مثبّتة: البيانات والسجلات وملف .env في %LOCALAPPDATA%\\NOVA (تبقى بعد التحديث، ولا يمحوها إلغاء التثبيت)
+            # نسخة مثبّتة: البيانات والسجلات وملف .env في %LOCALAPPDATA%\NOVA (تبقى بعد التحديث، ولا يمحوها إلغاء التثبيت)
             local = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "NOVA"
             if _writable_dir(local / "data"):
                 return local
@@ -95,7 +82,7 @@ def pick_models_dir(home: Path, platform: str = sys.platform, env=None) -> Path:
 
 HOME_DIR = _pick_home()
 ASSETS_DIR = BASE_DIR / "assets"
-ENV_DIR = HOME_DIR      # مكان ملف .env (المصدر: بجانب المشروع، مثبّت: LOCALAPPDATA\\NOVA، محمول: بجانب EXE)
+ENV_DIR = HOME_DIR      # مكان ملف .env (المصدر: بجانب المشروع، مثبّت: LOCALAPPDATA%\NOVA، محمول: بجانب EXE)
 DATA_DIR = HOME_DIR / "data"
 LOGS_DIR = HOME_DIR / "logs"
 MODELS_DIR = pick_models_dir(HOME_DIR)
