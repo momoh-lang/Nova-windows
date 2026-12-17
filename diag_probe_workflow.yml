@@ -1,9 +1,0 @@
-name: Probe workflow write
-on:
-  workflow_dispatch:
-jobs:
-  probe:
-    runs-on: windows-latest
-    steps:
-      - name: Say hello
-        run: echo "probe ok"
