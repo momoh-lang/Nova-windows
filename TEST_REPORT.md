@@ -1,5 +1,44 @@
 # TEST_REPORT
 
+---
+
+## تقرير فحص فشل CI على Windows — 2026-12-17 (فرع fix/voice-profile-selection)
+
+- **المدقق**: تدقيق NOVA 6.1.2 (جلسة إصلاح CI لـPR #1)
+- **النظام**: GitHub Actions `windows-latest` · Python 3.12 · `python run_tests.py --report`
+- **التشغيل الأول المرجعي**: run 49925248133 — **370 اختبارًا: 12 فشلًا، 6 تخطّي، 3 فشل متوقع**، والسكربتات الأصلية 110/110 نجحت.
+- هذا القسم يوثّق **تحقيق الفشل والإصلاحات**؛ نتائج إعادة التشغيل بعد الإصلاح في جدول CI أدناه (تُحدَّث عند اكتمال البوابة).
+
+### ملخّص الفشلات الـ12 وجذورها
+
+| # | الاختبار الفاشل | السبب الجذري | الإصلاح (ملف / التزام) |
+|---|---|---|---|
+| 1-2 | test_typo_asks_for_confirmation, test_answer_in_the_middle_of_a_chain_resumes_the_rest | على عدّاء Windows يوجد اختصار «Google Chrome» حقيقي؛ «chrom» داخل «Google Chrome» سجّل 0.92 ≥ 0.9 فصار مطابقة «واثقة» ⇒ فتح صامت بلا سؤال تأكيد | installed.py: الاحتواء الجزئي صار 0.88 (مرشّح يُسأل عنه، لا فتح تلقائي) — commit 07e9d5c |
+| 3-6 | test_clarification_flow_end_to_end, test_clarification_cancelled, test_stop_clears_pending_question, فحص توضيح Qt stub | نفس الجذر (1): سلسلة التوضيح كلها كانت تُتجاوز، ويسأل عن «Google Chrome» بدل «chrome» | installed.py: find() يفضّل تهجئة الفهرس المعروفة عند الشك ⇒ السؤال دائمًا «تقصد chrome؟» — commit 305f4d6 + اختبار انحدار جديد test_windows_ci_regressions.py — commit 84f98f3 |
+| 7-8 | test_project_copy_in_odd_directory..., test_extracted_copy_in_odd_directory... | نسخ الشجرة أعاد تشغيل test_planner في مجلد غريب ⇒ انحدار نفس الفشلات (1-6) | يُصلَح تلقائيًا بالإصلاحين أعلاه |
+| 9 | test_portable_flag_keeps_data_beside_exe | resolve() يوسّع مسار 8.3 المختصر (RUNNER~1) فتنكسر مطابقة EXE_DIR مع مجلد portable.flag | paths.py: إبقاء مسار EXE بصيغة النظام (normpath بلا resolve) — commit 80ef7ac |
+| 10 | test_no_model_files_are_bundled | أرشيف الأدلة المحفوظ NOVA-6.1.2-wip.zip (5.8MB) صُنّف «نموذجًا مضمّنًا» | test_environment.py: استثناء الاسم الصريح مع إبقاء كل فحوصات النماذج — commit 5f04e18 |
+| 11 | test_optional_keyring_roundtrip_never_requires_keyring_on_linux | اختبار غير حصين: افترض أن keyring غير متاح (صحيح على Linux فقط)؛ على Windows يعمل فيرجع True | test_secrets_and_ai.py: اختبار واعٍ بالمنصة (False بدون keyring؛ دورة كاملة معه) دون تعطيل أي وظيفة أمنية — commit cd3e23d |
+| 12 | (إجمالي الفشلات المسجّلة 12) | حصة رفع Artifacts منتهية أخفت التقرير (تعليق CI: "Artifact storage quota has been hit") | يُطلَب تحديث سير العمل: طباعة TEST_REPORT.md في سجل المهمة + `continue-on-error` للرفع (محتوى جاهز في وصف PR #1؛ الالتزام يتطلب صلاحية workflow) |
+
+### ما لم يُغيَّر عمدًا (قواعد التدقيق)
+
+- لم يُعد بناء أي شيء من الصفر، ولم تُحذف ميزات، ولم تُستبدل تطبيقات بعناصر وهمية.
+- لم يُلمس `NOVA-6.1.2-wip.zip`، ولم يُدمج PR #1، ولم يُعدّل `main`.
+- كل بوابات الأمان محفوظة: لا تشغيل شيء من كلام المستخدم دون تأكيد، ولا إضعاف أي اختبار صلاحيات.
+- السكربتات الأصلية 110/110 لم تتأثر.
+
+### نتيجة البوابة بعد الإصلاحات
+
+| التشغيل | الالتزام | الاختبارات | النتيجة |
+|---|---|---|---|
+| run 49925248133 (قبل الإصلاح) | b84726be | 370 | ❌ 12 فشلًا |
+| (هذه البوابة — تُحدَّث عند اكتمالها) | ae9bf3a0 | 375 | ⏳ راجع PR #1 checks للحالة الرسمية |
+
+---
+
+# TEST_REPORT (التاريخي — Linux)
+
 - التاريخ: 2026-11-30 00:44:30
 - النظام: Linux-5.15.178-android13-8-00006-g0c6055fd2d8b-ab13363910-aarch64-with-glibc2.36  ·  Python 3.11.2
 - هذا التقرير **مولَّد تلقائيًا** من نتائج التشغيل الفعلي بواسطة `python run_tests.py --report`.
